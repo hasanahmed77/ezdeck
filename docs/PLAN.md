@@ -135,7 +135,7 @@ CI (GitHub Actions) on every PR: lint → typecheck → unit → integration and
 
 ## 6. Product backlog
 
-Points in brackets. **Planned: 146 points; 27 dropped with the background-jobs epic (E6).**
+Points in brackets. **Planned: 152 points (146 at launch + 6 for growth); 27 dropped with the background-jobs epic (E6).**
 
 ### E0 Foundations (13)
 - **F-01** [2] Next.js (App Router, TS strict), ESLint, Prettier, npm, folder structure
@@ -205,9 +205,18 @@ so the queue and worker had nothing left to justify hosting them. Closed as not 
 - **Q-07** [2] Sign-in page polish, Open Graph image, favicon
 - **Q-08** [2] *(Optional)* Dockerfile for the Next.js app using `output: "standalone"`, showing it can run outside Vercel
 
+### E9 Growth (6), added after launch
+
+Every presentation puts ezdeck in front of a room of potential users. These make that moment
+recruit, and measure whether it does.
+
+- **G-01** [2] QR code on the folder page and full screen in the presenter, so the audience can scan and get the slides (#71)
+- **G-02** [1] A subtle "Shared with ezdeck · make your own" line on public folder pages, never on the projector (#72)
+- **G-03** [3] Privacy-friendly analytics: Vercel Web Analytics (no cookies) plus signups, folders, uploads and presentations opened, counted in our own database and shown to admins (#73)
+
 ---
 
-## 7. Sprint plan — 8 one-week sprints
+## 7. Sprint plan: 8 one-week sprints, plus a growth sprint
 
 | Sprint | Goal | Stories | Pts |
 |--------|------|---------|-----|
@@ -219,7 +228,8 @@ so the queue and worker had nothing left to justify hosting them. Closed as not 
 | **5** | ~~Background jobs I~~ → presenting Office files: the PDF nudge, then Microsoft's viewer (ADR 0004) | ~~J-01, J-02, J-03, J-07~~ | 20 |
 | **6** | Safety + nightly cleanup | ~~J-04~~, J-05, ~~J-06~~, S-01, S-02, S-03 | 17 |
 | **7** | Hardening and launch | Q-01, Q-03 – Q-08, S-04 | 22 |
-| | | **Total** | **146** |
+| **8** | Growth (added after launch) | G-01, G-02, G-03 | 6 |
+| | | **Total** | **152** |
 
 **At the end of Sprint 3, start using it yourself.** Use it for your own
 presentations and get classmates on it. A line like "Used by 60+ students
