@@ -63,6 +63,7 @@ async function Present({ params }: { params: PageProps<"/[username]/[slug]/[n]">
       url={url}
       downloadHref={`${base}/files/${file.id}?download=1`}
       qr={{ svg: await qrSvg(link), link }}
+      track={{ username: folder.username, slug: folder.slug }}
     />
   );
 }

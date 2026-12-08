@@ -89,6 +89,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"presentation_opens": {
+                  Row: {
+                    "file_id": string | null,"folder_id": string,"id": number,"opened_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "file_id"?: string | null,"folder_id": string,"id"?: never,"opened_at"?: string
+                  }
+                  Update: {
+                    "file_id"?: string | null,"folder_id"?: string,"id"?: never,"opened_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "presentation_opens_file_id_fkey"
+      columns: ["file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "presentation_opens_folder_id_fkey"
+      columns: ["folder_id"]
+isOneToOne: false
+      referencedRelation: "folders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"id": string,"is_admin": boolean,"username": string

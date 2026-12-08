@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonStyles } from "@/components/ui";
 import type { FileKind } from "@/lib/files";
+import { presentationOpened } from "./actions";
 import { OfficeDeck } from "./office-deck";
 import { PdfDeck } from "./pdf-deck";
 
@@ -18,6 +19,8 @@ type Props = {
   downloadHref: string;
   /** G-01: the folder link and its QR code (SVG from the server), for the room to scan. */
   qr?: { svg: string; link: string };
+  /** G-03: count this presentation (no visitor data). Left out for the dev-only test page. */
+  track?: { username: string; slug: string };
 };
 
 /**
@@ -25,8 +28,17 @@ type Props = {
  * at its ends: arrows never switch files), 1–9 jump to a file, F toggles full screen, Q shows the
  * folder's QR code, Esc goes back to the folder. The ‹ › buttons in the header switch files too.
  */
-export function PresentView({ base, slug, n, total, file, url, downloadHref, qr }: Props) {
+export function PresentView({ base, slug, n, total, file, url, downloadHref, qr, track }: Props) {
   const router = useRouter();
+
+  // G-03: one count per file opened. The ref keeps React's development double-run from counting
+  // twice; switching files remounts this view (keyed by file), which counts the next one.
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!track || counted.current) return;
+    counted.current = true;
+    void presentationOpened(track.username, track.slug, n);
+  }, [track, n]);
   const stage = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [showQr, setShowQr] = useState(false);

@@ -40,6 +40,7 @@ export type PublicFile = {
 export type PublicFolder =
   | {
       state: "ok";
+      id: string;
       username: string;
       slug: string;
       expiresAt: string;
@@ -116,6 +117,7 @@ export async function getPublicFolder(
     }));
   return {
     state: "ok",
+    id: row.id,
     ...base,
     expiresAt: row.expires_at,
     pinProtected: Boolean(row.pin_hmac),
@@ -259,4 +261,20 @@ export async function reportPublicFolder(
   });
   if (error) throw error;
   return data === "limited" ? "limited" : "ok";
+}
+
+/**
+ * G-03: counts one presentation of file `n`, if the folder is viewable to this visitor right now
+ * (so PIN-locked, expired and removed folders aren't counted). Stores only the folder, the file
+ * and the time: nothing about the visitor.
+ */
+export async function recordPresentation(username: string, slug: string, n: number) {
+  const folder = await getPublicFolder(username, slug);
+  if (folder.state !== "ok") return;
+  const file = Number.isInteger(n) ? folder.files[n - 1] : undefined;
+  if (!file) return;
+  const { error } = await createAdminClient()
+    .from("presentation_opens")
+    .insert({ folder_id: folder.id, file_id: file.id });
+  if (error) throw error;
 }
