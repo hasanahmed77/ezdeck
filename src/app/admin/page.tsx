@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Button, SkeletonRows } from "@/components/ui";
 import { openReports, removedFolders, requireAdmin } from "@/lib/admin";
 import { REPORT_REASONS } from "@/lib/reports";
+import { getUsageStats, METRICS } from "@/lib/stats";
 import { DashboardShell } from "../dashboard/shell";
 import { dismiss, restore, takeDown } from "./actions";
 
@@ -33,10 +34,51 @@ const reasonLabel = (value: string) =>
 
 async function Admin() {
   await requireAdmin();
-  const [reports, removed] = await Promise.all([openReports(), removedFolders()]);
+  const [reports, removed, usage] = await Promise.all([
+    openReports(),
+    removedFolders(),
+    getUsageStats(),
+  ]);
 
   return (
     <>
+      {/* G-03: is it being used? From our own tables: no cookies, no visitor data. */}
+      <section aria-labelledby="usage-heading" className="mt-8">
+        <h2 id="usage-heading" className="font-mono text-xs tracking-[0.1em] text-muted">
+          USAGE
+        </h2>
+        <table className="mt-3 w-full max-w-2xl border-collapse text-left">
+          <thead>
+            <tr className="border-b border-line font-mono text-xs text-muted">
+              <th scope="col" className="py-2 font-normal">
+                Metric
+              </th>
+              <th scope="col" className="py-2 text-right font-normal">
+                Last 7 days
+              </th>
+              <th scope="col" className="py-2 text-right font-normal">
+                Last 30 days
+              </th>
+              <th scope="col" className="py-2 text-right font-normal">
+                All time
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {METRICS.map((m) => (
+              <tr key={m.key} className="border-b border-line">
+                <th scope="row" className="py-3 font-semibold">
+                  {m.label}
+                </th>
+                <td className="py-3 text-right font-mono">{usage[m.key].last7}</td>
+                <td className="py-3 text-right font-mono">{usage[m.key].last30}</td>
+                <td className="py-3 text-right font-mono">{usage[m.key].total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
       <p className="mt-4 text-sm text-muted">
         Open reports, grouped by link. Taking a link down hides its files from everyone, and its
         owner can&apos;t undo it.

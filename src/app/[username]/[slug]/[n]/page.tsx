@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/ui";
+import { qrSvg } from "@/lib/qr";
+import { folderUrl } from "@/lib/site";
 import { getPublicFolder, officeViewerSource, signPublicFile } from "@/lib/viewer";
 import { Unavailable } from "../unavailable";
 import { PresentView } from "./present-view";
@@ -43,6 +45,7 @@ async function Present({ params }: { params: PageProps<"/[username]/[slug]/[n]">
   if (!file) notFound();
 
   const base = `/${folder.username}/${folder.slug}`;
+  const link = folderUrl(folder.username, folder.slug);
   const url =
     file.kind === "other"
       ? null
@@ -59,6 +62,8 @@ async function Present({ params }: { params: PageProps<"/[username]/[slug]/[n]">
       file={{ name: file.name, kind: file.kind, label: file.label }}
       url={url}
       downloadHref={`${base}/files/${file.id}?download=1`}
+      qr={{ svg: await qrSvg(link), link }}
+      track={{ username: folder.username, slug: folder.slug }}
     />
   );
 }

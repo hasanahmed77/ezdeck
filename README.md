@@ -74,15 +74,15 @@ code or test that enforces it.
 
 ## How it's tested
 
-| Level              | Tool                     | What                                                                                                         | Runs                                                  |
-| ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Unit and component | Vitest + Testing Library | 192 tests: validation, PIN crypto, signed links, expiry, logging, headers, UI components                     | Every PR                                              |
-| Database           | pgTAP                    | 66 tests: RLS on every table, storage policies, PIN rate limits, admin rules                                 | Every PR, against real Postgres                       |
-| End to end         | Playwright               | 31 tests: sign-in, folders, uploads (resumable), viewer, PINs, moderation, cleanup, axe accessibility audits | Every PR, against a production build + local Supabase |
-| Deployed smoke     | Playwright               | 7 read-only checks of the public paths and headers                                                           | After every Vercel deployment                         |
-| Office, live       | Playwright               | START, arrow keys and full screen in Microsoft's real viewer                                                 | `npm run test:office`                                 |
-| Container          | Docker                   | The image builds, serves the app and runs as a non-root user                                                 | Every PR                                              |
-| Load               | k6                       | Viewer and PIN endpoint under load                                                                           | On demand, and when the load test changes             |
+| Level              | Tool                     | What                                                                                                                    | Runs                                                  |
+| ------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Unit and component | Vitest + Testing Library | 194 tests: validation, PIN crypto, signed links, expiry, logging, headers, QR codes, UI components                      | Every PR                                              |
+| Database           | pgTAP                    | 71 tests: RLS on every table, storage policies, PIN rate limits, admin rules, server-only usage counts                  | Every PR, against real Postgres                       |
+| End to end         | Playwright               | 32 tests: sign-in, folders, uploads (resumable), viewer + QR codes, PINs, moderation, usage counts, cleanup, axe audits | Every PR, against a production build + local Supabase |
+| Deployed smoke     | Playwright               | 7 read-only checks of the public paths and headers                                                                      | After every Vercel deployment                         |
+| Office, live       | Playwright               | START, arrow keys and full screen in Microsoft's real viewer                                                            | `npm run test:office`                                 |
+| Container          | Docker                   | The image builds, serves the app and runs as a non-root user                                                            | Every PR                                              |
+| Load               | k6                       | Viewer and PIN endpoint under load                                                                                      | On demand, and when the load test changes             |
 
 ### Load test
 
@@ -139,6 +139,15 @@ Server logs are JSON lines (`level`, `event`, fields), with PINs, tokens, keys a
 redacted, and every unhandled server error is logged once via `onRequestError`. Set
 `NEXT_PUBLIC_SENTRY_DSN` to also send errors to Sentry; without it, no Sentry code is loaded.
 
+### Usage analytics
+
+- **Page views:** Vercel Web Analytics, with no cookies and anonymised visitors. Turn it on in the
+  Vercel project's Analytics tab.
+- **Product numbers** come from ezdeck's own tables and show to admins on `/admin`: signups,
+  folders created, files uploaded and presentations opened, for the last 7 and 30 days and all
+  time. A presentation is recorded as just the folder, the file and the time: no IP, visitor id or
+  user agent, and only the server can read or write the counts (row-level security, pgTAP-tested).
+
 ## Scripts
 
 | Script                         | What it does                                                 |
@@ -146,7 +155,7 @@ redacted, and every unhandled server error is logged once via `onRequestError`. 
 | `npm run dev`                  | Dev server on :3000                                          |
 | `npm run lint` / `typecheck`   | ESLint / route typegen + `tsc`                               |
 | `npm test`                     | Unit and component tests (Vitest)                            |
-| `npm run test:e2e`             | Playwright against a production build on :3100               |
+| `npm run test:e2e`             | Playwright against a production build on :3117               |
 | `npm run test:office`          | PowerPoint in Microsoft's live viewer (needs the internet)   |
 | `npm run test:deployed`        | Read-only smoke suite against production (or `DEPLOYED_URL`) |
 | `npm run db:start` / `db:stop` | Start or stop local Supabase                                 |
