@@ -13,7 +13,7 @@ env:
   # Placeholders so the app builds; checks below don't talk to a real Supabase project.
   NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-  NEXT_PUBLIC_SITE_URL: http://localhost:3100
+  NEXT_PUBLIC_SITE_URL: http://localhost:3117
   # Test-only value; production has its own secret on Vercel.
   PIN_SECRET: ci-test-only-pin-secret-0123456789abcdef
   CRON_SECRET: ci-test-only-cron-secret

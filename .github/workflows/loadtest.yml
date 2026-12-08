@@ -14,7 +14,7 @@ permissions:
 
 env:
   NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-  NEXT_PUBLIC_SITE_URL: http://localhost:3100
+  NEXT_PUBLIC_SITE_URL: http://localhost:3117
   PIN_SECRET: ci-test-only-pin-secret-0123456789abcdef
   CRON_SECRET: ci-test-only-cron-secret
 
@@ -40,15 +40,15 @@ jobs:
       - run: npm run build
       - name: Start the app
         run: |
-          npx next start -p 3100 > app.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://localhost:3100/ >/dev/null && break; sleep 1; done
+          npx next start -p 3117 > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3117/ >/dev/null && break; sleep 1; done
       - name: Seed a user, an open folder and two PIN folders
         run: echo "SEED=$(node --experimental-strip-types loadtest/seed.mjs 2>/dev/null | tail -1)" >> "$GITHUB_ENV"
       - uses: grafana/setup-k6-action@v1
       - name: Run k6
         run: |
           mkdir -p loadtest/results
-          k6 run --quiet -e BASE=http://localhost:3100 -e SEED="$SEED" loadtest/viewer-and-pin.js
+          k6 run --quiet -e BASE=http://localhost:3117 -e SEED="$SEED" loadtest/viewer-and-pin.js
       - name: Results in the job summary
         if: always()
         run: |

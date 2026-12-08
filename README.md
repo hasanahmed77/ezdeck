@@ -146,7 +146,7 @@ redacted, and every unhandled server error is logged once via `onRequestError`. 
 | `npm run dev`                  | Dev server on :3000                                          |
 | `npm run lint` / `typecheck`   | ESLint / route typegen + `tsc`                               |
 | `npm test`                     | Unit and component tests (Vitest)                            |
-| `npm run test:e2e`             | Playwright against a production build on :3100               |
+| `npm run test:e2e`             | Playwright against a production build on :3117               |
 | `npm run test:office`          | PowerPoint in Microsoft's live viewer (needs the internet)   |
 | `npm run test:deployed`        | Read-only smoke suite against production (or `DEPLOYED_URL`) |
 | `npm run db:start` / `db:stop` | Start or stop local Supabase                                 |

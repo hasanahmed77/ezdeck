@@ -1,5 +1,5 @@
 // Q-05: k6 load test of the public viewer and the PIN check.
-//   k6 run -e BASE=http://localhost:3100 -e SEED="$(node --experimental-strip-types loadtest/seed.mjs)" loadtest/viewer-and-pin.js
+//   k6 run -e BASE=http://localhost:3117 -e SEED="$(node --experimental-strip-types loadtest/seed.mjs)" loadtest/viewer-and-pin.js
 //
 // Three scenarios at once:
 //  - viewer: up to 50 visitors opening a folder, presenting a file and following a download link.
@@ -10,7 +10,7 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter } from "k6/metrics";
 
-const BASE = __ENV.BASE || "http://localhost:3100";
+const BASE = __ENV.BASE || "http://localhost:3117";
 const OUT = __ENV.OUT || "loadtest/results";
 const seed = JSON.parse(__ENV.SEED);
 const folder = `${BASE}/${seed.username}/${seed.openSlug}`;

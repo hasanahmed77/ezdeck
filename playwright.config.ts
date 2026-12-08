@@ -7,7 +7,8 @@ try {
   // No .env.local (CI): fine.
 }
 
-const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+// Its own port: other local projects' test servers on :3100 would otherwise be reused by mistake.
+const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3117";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -24,7 +25,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: "npm run build && npm run start -- -p 3100",
+        command: "npm run build && npm run start -- -p 3117",
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
