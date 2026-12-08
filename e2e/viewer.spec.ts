@@ -53,12 +53,17 @@ test("anyone can open a folder link and present a PDF with the keyboard", async 
   await expect(rows.nth(1).getByRole("link", { name: "Download Slides.pptx" })).toBeVisible();
   await expect(rows.nth(1).getByRole("link", { name: "Present" })).toBeVisible();
   await expect(pc.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+  // G-02: every viewer sees where this came from, linking home...
+  const makeYourOwn = pc.getByRole("link", { name: "Shared with ezdeck · make your own" });
+  await expect(makeYourOwn).toHaveAttribute("href", "/");
 
   // 1 opens the first file; arrows move through the PDF's pages and stop at its ends: one press
   // too many mid-talk must not open another file.
   await pc.keyboard.press("1");
   await expect(pc).toHaveURL(new RegExp(`/${username}/cse327/1$`));
   await expect(pc.getByRole("img", { name: "Page 1 of 2" })).toBeVisible({ timeout: 20_000 });
+  // ...but never on the projector.
+  await expect(makeYourOwn).toHaveCount(0);
   await pc.keyboard.press("ArrowLeft");
   await expect(pc.getByRole("img", { name: "Page 1 of 2" })).toBeVisible();
   await pc.keyboard.press("ArrowRight");

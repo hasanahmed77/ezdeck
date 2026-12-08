@@ -53,6 +53,7 @@ test("a PIN locks the folder until the visitor types it; changing it locks them 
   await pc.goto(`/${username}/exam`);
   await expect(pc.getByText("Enter the PIN")).toBeVisible();
   await expect(pc.getByRole("list", { name: "Files" })).toHaveCount(0);
+  await expect(pc.getByText("Shared with ezdeck · make your own")).toHaveCount(0);
   // Digits show as dots: the room can see the projector.
   for (let i = 1; i <= 4; i++) {
     await expect(pc.getByLabel(`PIN digit ${i}`)).toHaveAttribute("type", "password");

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
-import { AppHeader, buttonStyles, Skeleton, SkeletonRows } from "@/components/ui";
+import { AppHeader, buttonStyles, LogoMark, Skeleton, SkeletonRows } from "@/components/ui";
 import { timeLeft } from "@/lib/expiry";
 import { formatBytes } from "@/lib/files";
 import { SITE_HOST } from "@/lib/site";
@@ -174,9 +174,18 @@ async function Folder({ params }: { params: PageProps<"/[username]/[slug]">["par
 
       <div className="flex-1" />
       <div className="mt-16 flex flex-wrap items-start justify-between gap-4">
-        <p className="text-sm text-muted">
-          This link: {timeLeft(folder.expiresAt)}. Nothing is saved on this computer.
-        </p>
+        <div className="text-sm text-muted">
+          <p>This link: {timeLeft(folder.expiresAt)}. Nothing is saved on this computer.</p>
+          {/* G-02: every viewer is a potential user. Only here: never in present mode, on the
+              projector, or on PIN, expired and removed pages. */}
+          <Link
+            href="/"
+            className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-muted hover:text-ink"
+          >
+            <LogoMark className="size-3" />
+            Shared with ezdeck · make your own
+          </Link>
+        </div>
         <ReportLink username={folder.username} slug={folder.slug} />
       </div>
     </>
