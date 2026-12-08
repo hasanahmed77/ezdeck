@@ -1,4 +1,6 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import jsQR from "jsqr";
+import { PNG } from "pngjs";
 import { createClient } from "@supabase/supabase-js";
 import { makePdf } from "./fixtures";
 import { newUserWithProfile } from "./helpers";
@@ -30,6 +32,12 @@ async function folderWithFiles(page: Page, slug: string) {
   return owner;
 }
 
+/** Screenshots a QR code on the page and decodes it, like a phone camera would. */
+async function scanQr(qr: Locator): Promise<string | undefined> {
+  const png = PNG.sync.read(await qr.screenshot());
+  return jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data;
+}
+
 /** A fresh browser with no cookies: the teacher's PC. */
 async function visitor(browser: Browser) {
   const context = await browser.newContext();
@@ -53,6 +61,9 @@ test("anyone can open a folder link and present a PDF with the keyboard", async 
   await expect(rows.nth(1).getByRole("link", { name: "Download Slides.pptx" })).toBeVisible();
   await expect(rows.nth(1).getByRole("link", { name: "Present" })).toBeVisible();
   await expect(pc.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+  // G-01: the room can scan the folder link instead of typing it.
+  const folderLink = `${new URL(process.env.NEXT_PUBLIC_SITE_URL!).origin}/${username}/cse327`;
+  expect(await scanQr(pc.getByTestId("folder-qr"))).toBe(folderLink);
   // G-02: every viewer sees where this came from, linking home...
   const makeYourOwn = pc.getByRole("link", { name: "Shared with ezdeck · make your own" });
   await expect(makeYourOwn).toHaveAttribute("href", "/");
@@ -64,6 +75,16 @@ test("anyone can open a folder link and present a PDF with the keyboard", async 
   await expect(pc.getByRole("img", { name: "Page 1 of 2" })).toBeVisible({ timeout: 20_000 });
   // ...but never on the projector.
   await expect(makeYourOwn).toHaveCount(0);
+  // Q (or the header button) puts the QR full screen; while it's up, arrows don't move the slides.
+  await pc.keyboard.press("q");
+  const dialog = pc.getByRole("dialog", { name: "QR code for this folder" });
+  await expect(dialog).toBeVisible();
+  expect(await scanQr(pc.getByTestId("present-qr"))).toBe(folderLink);
+  await pc.keyboard.press("ArrowRight");
+  await pc.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(pc).toHaveURL(new RegExp(`/${username}/cse327/1$`));
+  await expect(pc.getByRole("img", { name: "Page 1 of 2" })).toBeVisible();
   await pc.keyboard.press("ArrowLeft");
   await expect(pc.getByRole("img", { name: "Page 1 of 2" })).toBeVisible();
   await pc.keyboard.press("ArrowRight");

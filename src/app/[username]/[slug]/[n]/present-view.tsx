@@ -16,17 +16,20 @@ type Props = {
   file: { name: string; kind: FileKind; label: string };
   url: string | null;
   downloadHref: string;
+  /** G-01: the folder link and its QR code (SVG from the server), for the room to scan. */
+  qr?: { svg: string; link: string };
 };
 
 /**
  * Full-screen presenting. Keys: ← → / Space / PageUp PageDown move through a PDF's pages (and stop
- * at its ends: arrows never switch files), 1–9 jump to a file, F toggles full screen, Esc goes back
- * to the folder. The ‹ › buttons in the header switch files too.
+ * at its ends: arrows never switch files), 1–9 jump to a file, F toggles full screen, Q shows the
+ * folder's QR code, Esc goes back to the folder. The ‹ › buttons in the header switch files too.
  */
-export function PresentView({ base, slug, n, total, file, url, downloadHref }: Props) {
+export function PresentView({ base, slug, n, total, file, url, downloadHref, qr }: Props) {
   const router = useRouter();
   const stage = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [showQr, setShowQr] = useState(false);
 
   const goFile = useCallback(
     (target: number) => {
@@ -67,12 +70,13 @@ export function PresentView({ base, slug, n, total, file, url, downloadHref }: P
       const digit = Number(e.key);
       if (Number.isInteger(digit) && digit >= 1 && digit <= 9) return goFile(digit);
       if (e.key === "f" || e.key === "F") return toggleFullscreen();
+      if ((e.key === "q" || e.key === "Q") && qr) return setShowQr(true);
       if (e.key === "Escape" && !document.fullscreenElement) return router.push(base);
       // Page keys belong to the file: PdfDeck for PDFs, Microsoft's viewer for Office files.
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [base, goFile, router, toggleFullscreen]);
+  }, [base, goFile, qr, router, toggleFullscreen]);
 
   return (
     <div ref={stage} className="flex min-h-dvh flex-1 flex-col bg-black text-ink">
@@ -97,6 +101,17 @@ export function PresentView({ base, slug, n, total, file, url, downloadHref }: P
           ) : null}
           {file.name}
         </span>
+        {qr ? (
+          <button
+            type="button"
+            onClick={() => setShowQr(true)}
+            aria-label="Show QR code"
+            title="QR code for this folder (Q)"
+            className="grid size-8 cursor-pointer place-items-center border border-ink/40 hover:bg-ink/10"
+          >
+            <QrIcon />
+          </button>
+        ) : null}
         <a href={downloadHref} className="font-mono text-xs text-ink/70 hover:text-ink">
           Download
         </a>
@@ -113,6 +128,7 @@ export function PresentView({ base, slug, n, total, file, url, downloadHref }: P
         ) : null}
       </div>
 
+      {showQr && qr ? <QrOverlay qr={qr} onClose={() => setShowQr(false)} /> : null}
       <div className="relative flex min-h-0 flex-1 items-center justify-center">
         {fullscreen ? (
           <button
@@ -198,5 +214,68 @@ function FileStep({
     <span aria-hidden className={`${box} text-ink/25`}>
       {children}
     </span>
+  );
+}
+
+/**
+ * G-01: the folder's QR code, as big as the screen allows, for the room to scan. While it's open
+ * it takes every key (so arrows don't move the slides behind it); Esc or Q closes it.
+ */
+function QrOverlay({ qr, onClose }: { qr: { svg: string; link: string }; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    close.current?.focus();
+    function onKey(e: KeyboardEvent) {
+      e.stopImmediatePropagation();
+      if (e.key === "Escape" || e.key === "q" || e.key === "Q") {
+        e.preventDefault();
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="QR code for this folder"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/95 p-6"
+    >
+      <div
+        role="img"
+        aria-label={`QR code for ${qr.link}`}
+        data-testid="present-qr"
+        className="aspect-square w-[min(70vh,80vw)] bg-white [&>svg]:size-full"
+        // Our own SVG from qrSvg(): generated on the server from the folder link.
+        dangerouslySetInnerHTML={{ __html: qr.svg }}
+      />
+      <p className="font-mono text-[clamp(16px,2.6vw,28px)] break-all text-ink">
+        {qr.link.replace(/^https?:\/\//, "")}
+      </p>
+      <button
+        ref={close}
+        type="button"
+        onClick={onClose}
+        className="cursor-pointer border border-ink/40 px-4 py-2 font-mono text-sm text-ink/80 hover:bg-ink/10"
+      >
+        Close <span className="text-ink/50">Esc</span>
+      </button>
+    </div>
+  );
+}
+
+function QrIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      className="size-4 fill-none stroke-current"
+      strokeWidth={1.5}
+    >
+      <path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2z" />
+      <path d="M10 10h1.5v1.5H10zM12.5 12.5H14V14h-1.5zM10 13h1M13 10h1" strokeLinecap="square" />
+    </svg>
   );
 }

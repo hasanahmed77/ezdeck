@@ -6,7 +6,8 @@ import { Suspense, type ReactNode } from "react";
 import { AppHeader, buttonStyles, LogoMark, Skeleton, SkeletonRows } from "@/components/ui";
 import { timeLeft } from "@/lib/expiry";
 import { formatBytes } from "@/lib/files";
-import { SITE_HOST } from "@/lib/site";
+import { qrSvg } from "@/lib/qr";
+import { folderUrl, SITE_HOST } from "@/lib/site";
 import { getPublicFolder } from "@/lib/viewer";
 import { KeyboardNav } from "./keyboard-nav";
 import { ReportLink } from "./report-link";
@@ -52,6 +53,8 @@ async function Folder({ params }: { params: PageProps<"/[username]/[slug]">["par
   }
 
   const base = `/${folder.username}/${folder.slug}`;
+  const link = folderUrl(folder.username, folder.slug);
+  const qr = await qrSvg(link);
   return (
     <>
       <p className="font-mono text-lg text-muted">
@@ -173,7 +176,7 @@ async function Folder({ params }: { params: PageProps<"/[username]/[slug]">["par
       )}
 
       <div className="flex-1" />
-      <div className="mt-16 flex flex-wrap items-start justify-between gap-4">
+      <div className="mt-16 flex flex-wrap items-end justify-between gap-4">
         <div className="text-sm text-muted">
           <p>This link: {timeLeft(folder.expiresAt)}. Nothing is saved on this computer.</p>
           {/* G-02: every viewer is a potential user. Only here: never in present mode, on the
@@ -186,7 +189,22 @@ async function Folder({ params }: { params: PageProps<"/[username]/[slug]">["par
             Shared with ezdeck · make your own
           </Link>
         </div>
-        <ReportLink username={folder.username} slug={folder.slug} />
+        <div className="flex flex-col items-end gap-4">
+          {/* G-01: on the projector, the room scans this instead of typing the link. Phones
+              already have the link, so it's for larger screens. */}
+          <figure className="hidden flex-col items-end gap-2 md:flex">
+            <div
+              role="img"
+              aria-label={`QR code for ${link}`}
+              data-testid="folder-qr"
+              className="size-32 bg-white [&>svg]:size-full"
+              // Our own SVG from qrSvg(): generated on the server from the folder link.
+              dangerouslySetInnerHTML={{ __html: qr }}
+            />
+            <figcaption className="font-mono text-xs text-muted">Scan for these slides</figcaption>
+          </figure>
+          <ReportLink username={folder.username} slug={folder.slug} />
+        </div>
       </div>
     </>
   );
